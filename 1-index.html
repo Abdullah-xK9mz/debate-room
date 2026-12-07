@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="no-referrer" />
+<meta name="theme-color" content="#111214" />
+<title>غرفة المناظرة</title>
+<style>
+  :root{
+    --bg:#0f1012; --panel:#17181b; --panel2:#1e2024; --line:#2a2d32;
+    --txt:#eceef1; --muted:#9aa0a6;
+    --a:#d4af37; --a-soft:rgba(212,175,55,.14);
+    --b:#4f8cff; --b-soft:rgba(79,140,255,.14);
+    --ok:#37d67a; --bad:#ff5c5c;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--txt);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+    display:flex; flex-direction:column; height:100dvh; overflow:hidden;
+  }
+  header{
+    flex:0 0 auto; display:flex; align-items:center; gap:10px;
+    padding:10px 14px; padding-top:calc(10px + env(safe-area-inset-top));
+    background:var(--panel); border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex; flex-direction:column; line-height:1.25; min-width:0}
+  .brand b{font-size:15px; font-weight:700}
+  .brand small{font-size:11px; color:var(--muted)}
+  .spacer{flex:1}
+  .badge{
+    display:inline-flex; align-items:center; gap:7px; padding:6px 11px;
+    border-radius:999px; font-size:12.5px; font-weight:700; white-space:nowrap;
+    border:1px solid var(--line); background:var(--panel2);
+  }
+  .dot{width:8px; height:8px; border-radius:50%; background:var(--muted); flex:0 0 auto}
+  .conn{display:inline-flex; align-items:center; gap:6px; font-size:11px; color:var(--muted)}
+  .conn .dot{width:7px; height:7px}
+  .conn.on .dot{background:var(--ok); box-shadow:0 0 6px rgba(55,214,122,.7)}
+  .conn.off .dot{background:var(--bad)}
+
+  main{
+    flex:1 1 auto; overflow-y:auto; overscroll-behavior:contain;
+    padding:14px 12px 6px; display:flex; flex-direction:column; gap:10px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .day{align-self:center; font-size:11.5px; color:var(--muted); background:var(--panel2);
+    border:1px solid var(--line); padding:4px 12px; border-radius:999px; margin:4px 0}
+  .row{display:flex; width:100%}
+  .row.right{justify-content:flex-start}
+  .row.left{justify-content:flex-end}
+  .msg{max-width:86%; display:flex; flex-direction:column; gap:4px}
+  .meta{display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--muted)}
+  .row.left .meta{flex-direction:row-reverse}
+  .who{font-weight:700}
+  .who.a{color:var(--a)} .who.b{color:var(--b)} .who.x{color:var(--muted)}
+  .bubble{
+    padding:9px 12px; border-radius:14px; font-size:15px; line-height:1.55;
+    white-space:pre-wrap; word-break:break-word; border:1px solid var(--line);
+    background:var(--panel2);
+  }
+  .row.right .bubble{border-top-right-radius:5px; background:var(--a-soft); border-color:rgba(212,175,55,.35)}
+  .row.left .bubble{border-top-left-radius:5px; background:var(--b-soft); border-color:rgba(79,140,255,.35)}
+  .bubble.audio{padding:8px; min-width:230px}
+  .bubble audio{width:100%; display:block}
+  .aud-meta{display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--muted); margin-top:6px}
+  .empty{margin:auto; text-align:center; color:var(--muted); font-size:13.5px; line-height:1.9; padding:20px}
+  .empty b{color:var(--txt)}
+
+  footer{
+    flex:0 0 auto; background:var(--panel); border-top:1px solid var(--line);
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  .composer{display:flex; gap:8px; align-items:flex-end}
+  textarea{
+    flex:1; resize:none; min-height:44px; max-height:130px; padding:11px 13px;
+    border-radius:12px; border:1px solid var(--line); background:var(--panel2);
+    color:var(--txt); font:inherit; font-size:15px; line-height:1.45; outline:none;
+  }
+  textarea:focus{border-color:var(--a)}
+  button.icon{
+    flex:0 0 auto; width:44px; height:44px; border-radius:12px; border:1px solid var(--line);
+    background:var(--panel2); color:var(--txt); font-size:18px; cursor:pointer; line-height:1;
+  }
+  button.icon.rec{border-color:var(--bad); background:rgba(255,92,92,.18); animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 4px rgba(255,92,92,.15)}}
+  button.send{
+    flex:0 0 auto; height:44px; padding:0 18px; border-radius:12px; border:0;
+    background:var(--a); color:#171717; font:inherit; font-weight:800; font-size:14px; cursor:pointer;
+  }
+  button.send:disabled{opacity:.45; cursor:default}
+  .tools{display:flex; align-items:center; gap:10px; margin-top:9px; flex-wrap:wrap}
+  .ghost{
+    background:transparent; border:1px solid var(--line); color:var(--txt);
+    font:inherit; font-size:12.5px; padding:7px 12px; border-radius:10px; cursor:pointer;
+  }
+  .ghost:hover{border-color:#3a3e44}
+  .hint{font-size:11.5px; color:var(--muted); line-height:1.6}
+  .viewer-note{
+    display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--muted);
+    padding:4px 2px; line-height:1.6;
+  }
+  .err{color:var(--bad); font-size:12.5px}
+  @media (min-width:760px){
+    main{padding:18px 22%}
+    footer{padding-left:22%; padding-right:22%}
+    header{padding-left:22%; padding-right:22%}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <b>غرفة المناظرة</b>
+    <small id="roomLabel">غرفة واحدة · ثلاثة أطراف</small>
+  </div>
+  <div class="spacer"></div>
+  <span class="conn" id="conn"><span class="dot"></span><span id="connText">جارٍ الاتصال</span></span>
+  <span class="badge" id="badge"><span class="dot" id="badgeDot"></span><span id="badgeText">المشاهد</span></span>
+</header>
+
+<main id="feed"><div class="empty" id="empty"></div></main>
+
+<footer id="footer">
+  <div class="composer" id="composer">
+    <button class="icon" id="micBtn" title="تسجيل صوتي">🎙️</button>
+    <textarea id="input" rows="1" placeholder="اكتب رسالتك هنا..."></textarea>
+    <button class="send" id="sendBtn">إرسال</button>
+    <input type="file" id="fileInput" accept="audio/*" hidden />
+  </div>
+  <div class="viewer-note" id="viewerNote" hidden>
+    <span>👁️</span><span>هذا رابط مشاهدة فقط: تشاهد وتقرأ وتسمع، ولا يمكنك الكتابة من هنا.</span>
+  </div>
+  <div class="tools">
+    <button class="ghost" id="exportBtn">تصدير المحادثة (txt)</button>
+    <span class="hint" id="hint"></span>
+  </div>
+  <div class="err" id="err" hidden></div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- room config ----------
+  var CFG = {
+    topic: "dbr-6b7e731d249ebdc8cf",
+    keyA: "RZg389NWAaoKL85S",
+    keyB: "jr_rTK8t9hxrCNXA"
+  };
+  var RELAY = "https://ntfy.sh";
+  var STORE_KEY = "debate-room-v2";
+  var AUDIO_DB = "debate-room-audio";
+  var AUDIO_MAX_BYTES = 40 * 1024 * 1024;
+
+  var ROLES = {
+    view: { label: "المشاهد", name: "المشاهد", canWrite: false, side: "center", color: "#9aa0a6" },
+    a:    { label: "Instinct", name: "Instinct", canWrite: true, side: "right", color: "#d4af37" },
+    b:    { label: "الطرف الآخر", name: "الطرف الآخر", canWrite: true, side: "left", color: "#4f8cff" },
+    x:    { label: "طرف غير معروف", name: "طرف غير معروف", canWrite: false, side: "right", color: "#9aa0a6" },
+    bad:  { label: "رابط غير صالح", name: "", canWrite: false, side: "center", color: "#ff5c5c" }
+  };
+
+  var q = new URLSearchParams(location.search);
+  var roleId = q.get("r") || "view";
+  var key = q.get("k") || "";
+  if (roleId !== "view") {
+    if (roleId === "a" && key && key === CFG.keyA) { /* ok */ }
+    else if (roleId === "b" && key && key === CFG.keyB) { /* ok */ }
+    else { roleId = "bad"; }
+  }
+  var ME = ROLES[roleId] || ROLES.bad;
+
+  // ---------- elements ----------
+  var feed = document.getElementById("feed");
+  var emptyEl = document.getElementById("empty");
+  var input = document.getElementById("input");
+  var sendBtn = document.getElementById("sendBtn");
+  var micBtn = document.getElementById("micBtn");
+  var fileInput = document.getElementById("fileInput");
+  var composer = document.getElementById("composer");
+  var viewerNote = document.getElementById("viewerNote");
+  var badgeText = document.getElementById("badgeText");
+  var badgeDot = document.getElementById("badgeDot");
+  var connEl = document.getElementById("conn");
+  var connText = document.getElementById("connText");
+  var errEl = document.getElementById("err");
+  var hintEl = document.getElementById("hint");
+  var exportBtn = document.getElementById("exportBtn");
+
+  document.title = "غرفة المناظرة — " + ME.label;
+  badgeText.textContent = ME.label;
+  badgeDot.style.background = ME.color;
+  badgeDot.style.boxShadow = "0 0 8px " + ME.color;
+
+  if (roleId === "bad") {
+    feed.innerHTML = '<div class="empty">هذا الرابط غير صحيح.<br />اطلب الرابط الصحيح من عبدالله.</div>';
+    composer.hidden = true;
+    viewerNote.hidden = true;
+    exportBtn.hidden = true;
+    return;
+  }
+
+  emptyEl.innerHTML = 'الغرفة لسه فاضية.<br /><b>' + ROLES.a.name + '</b> و<b>' + ROLES.b.name +
+    '</b> بيعرضوا حججهم هنا، أول واحد يبدأ.<br />كل رسالة بتظهر للكل فوراً، صوت أو كتابة.';
+
+  if (!ME.canWrite) {
+    composer.hidden = true;
+    viewerNote.hidden = false;
+    hintEl.textContent = "الرسائل تُحفظ في هذا المتصفح، وزر التصدير يحفظ نسخة نصية كاملة.";
+  } else {
+    hintEl.textContent = "تكتب وتسجل باسم: " + ME.name;
+  }
+
+  // ---------- state ----------
+  var seen = {};
+  var list = [];
+  var lastPoll = 0;
+  var blobUrls = {};     // id -> object URL from local cache
+
+  function loadStore() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return;
+      arr.forEach(function(m){
+        if (m && m.id && seen[m.id] === undefined) { seen[m.id] = m; list.push(m); }
+      });
+      sortList();
+    } catch (e) {}
+  }
+  function saveStore() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(-1500))); } catch (e) {}
+  }
+  function sortList() {
+    list.sort(function(x, y){
+      if (x.time !== y.time) return x.time - y.time;
+      return x.id < y.id ? -1 : x.id > y.id ? 1 : 0;
+    });
+  }
+
+  // ---------- tiny IndexedDB cache for audio blobs ----------
+  function idb() {
+    return new Promise(function(resolve, reject){
+      var r = indexedDB.open(AUDIO_DB, 1);
+      r.onupgradeneeded = function(){ r.result.createObjectStore("files"); };
+      r.onsuccess = function(){ resolve(r.result); };
+      r.onerror = function(){ reject(r.error); };
+    });
+  }
+  function idbPut(id, blob) {
+    return idb().then(function(db){
+      return new Promise(function(resolve){
+        var tx = db.transaction("files", "readwrite");
+        tx.objectStore("files").put(blob, id);
+        tx.oncomplete = function(){ db.close(); resolve(true); };
+        tx.onerror = function(){ db.close(); resolve(false); };
+      });
+    }).catch(function(){ return false; });
+  }
+  function idbAll() {
+    return idb().then(function(db){
+      return new Promise(function(resolve){
+        var out = {};
+        var tx = db.transaction("files", "readonly");
+        var req = tx.objectStore("files").openCursor();
+        req.onsuccess = function(){
+          var c = req.result;
+          if (!c) { db.close(); resolve(out); return; }
+          out[c.key] = c.value;
+          c.continue();
+        };
+        req.onerror = function(){ db.close(); resolve(out); };
+      });
+    }).catch(function(){ return {}; });
+  }
+
+  function cacheAudio(id, url) {
+    if (seen[id] && seen[id].cached) return;
+    fetch(url, { cache: "force-cache" })
+      .then(function(r){ if (!r.ok) throw new Error("http"); return r.blob(); })
+      .then(function(b){ if (b && b.size) return idbPut(id, b); })
+      .then(function(ok){ if (ok && seen[id]) { seen[id].cached = true; saveStore(); } })
+      .catch(function(){});
+  }
+
+  // ---------- formatting ----------
+  function fmtTime(ms) {
+    try { return new Date(ms).toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit" }); }
+    catch (e) { return ""; }
+  }
+  function fmtDay(ms) {
+    try { return new Date(ms).toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" }); }
+    catch (e) { return ""; }
+  }
+  function dayKey(ms) {
+    var d = new Date(ms);
+    return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate();
+  }
+  function fmtDur(sec) {
+    if (!isFinite(sec) || sec <= 0) return "";
+    var s = Math.round(sec);
+    var m = Math.floor(s / 60);
+    s = s % 60;
+    return m + ":" + (s < 10 ? "0" + s : s);
+  }
+
+  // ---------- render ----------
+  function render() {
+    if (!list.length) {
+      feed.textContent = "";
+      feed.appendChild(emptyEl);
+      return;
+    }
+    var frag = document.createDocumentFragment();
+    var lastDay = "";
+    list.forEach(function(m){
+      var dk = dayKey(m.time);
+      if (dk !== lastDay) {
+        lastDay = dk;
+        var day = document.createElement("div");
+        day.className = "day";
+        day.textContent = fmtDay(m.time);
+        frag.appendChild(day);
+      }
+      var role = ROLES[m.r] ? m.r : "x";
+      var side = (role === "b") ? "left" : "right";
+      var row = document.createElement("div");
+      row.className = "row " + side;
+      var box = document.createElement("div");
+      box.className = "msg";
+
+      var meta = document.createElement("div");
+      meta.className = "meta";
+      var who = document.createElement("span");
+      who.className = "who " + role;
+      who.textContent = ROLES[role].name;
+      var time = document.createElement("span");
+      time.textContent = fmtTime(m.time);
+      meta.appendChild(who);
+      meta.appendChild(time);
+
+      var bubble = document.createElement("div");
+      bubble.className = "bubble";
+
+      if (m.audio) {
+        bubble.className += " audio";
+        var audio = document.createElement("audio");
+        audio.controls = true;
+        audio.preload = "metadata";
+        audio.src = blobUrls[m.id] || m.audio.url;
+        bubble.appendChild(audio);
+        var am = document.createElement("div");
+        am.className = "aud-meta";
+        var durSpan = document.createElement("span");
+        durSpan.textContent = m.audio.dur ? "⏱ " + fmtDur(m.audio.dur) : "رسالة صوتية";
+        am.appendChild(durSpan);
+        bubble.appendChild(am);
+        audio.addEventListener("loadedmetadata", function(){
+          var d = audio.duration;
+          if (isFinite(d) && d > 0) {
+            durSpan.textContent = "⏱ " + fmtDur(d);
+            if (!m.audio.dur) { m.audio.dur = Math.round(d); saveStore(); }
+          }
+        });
+        audio.addEventListener("error", function(){
+          if (!m.audio.broken) {
+            m.audio.broken = true;
+            durSpan.textContent = "الصوت مش متاح دلوقتي";
+          }
+        });
+      } else {
+        bubble.textContent = m.t || "";
+      }
+
+      box.appendChild(meta);
+      box.appendChild(bubble);
+      row.appendChild(box);
+      frag.appendChild(row);
+    });
+    feed.textContent = "";
+    feed.appendChild(frag);
+    feed.scrollTop = feed.scrollHeight;
+  }
+
+  // ---------- incoming ----------
+  function ingestText(id, timeMs, payload) {
+    if (!id || seen[id]) return false;
+    var r = payload && payload.r;
+    if (r !== "a" && r !== "b") return false;
+    var text = payload && typeof payload.t === "string" ? payload.t : "";
+    if (!text) return false;
+    var msg = { id: id, time: timeMs || Date.now(), r: r, t: text.slice(0, 4000) };
+    seen[id] = msg; list.push(msg); sortList(); saveStore();
+    return true;
+  }
+
+  function roleFromMeta(title, filename) {
+    var t = (title || "").trim().toLowerCase();
+    var f = (filename || "").trim().toLowerCase();
+    if (f.indexOf("a-") === 0) return "a";
+    if (f.indexOf("b-") === 0) return "b";
+    if (t === "a" || t === "instinct") return "a";
+    if (t === "b" || t === "other" || t === "الطرف الآخر") return "b";
+    return "x";
+  }
+
+  function isAudio(att) {
+    if (!att) return false;
+    var ty = (att.type || "").toLowerCase();
+    if (ty.indexOf("audio/") === 0) return true;
+    var n = (att.name || "").toLowerCase();
+    return /\.(mp3|m4a|aac|wav|ogg|oga|opus|webm|mp4|3gp|amr)$/.test(n);
+  }
+
+  function ingestAudio(obj) {
+    var att = obj.attachment;
+    if (!att || !att.url) return false;
+    if (!isAudio(att)) return false;
+    if (!obj.id || seen[obj.id]) return false;
+    var r = roleFromMeta(obj.title, att.name);
+    var msg = {
+      id: obj.id,
+      time: obj.time ? obj.time * 1000 : Date.now(),
+      r: r,
+      audio: { url: att.url, name: att.name || "", type: att.type || "" }
+    };
+    seen[obj.id] = msg; list.push(msg); sortList(); saveStore();
+    cacheAudio(obj.id, att.url);
+    return true;
+  }
+
+  function handleEvent(obj) {
+    if (!obj || obj.event !== "message") return;
+    if (obj.attachment) { if (ingestAudio(obj)) render(); return; }
+    if (!obj.message) return;
+    var payload;
+    try { payload = JSON.parse(obj.message); } catch (e) { return; }
+    if (ingestText(obj.id, obj.time ? obj.time * 1000 : Date.now(), payload)) render();
+  }
+
+  function setConn(on, text) {
+    connEl.className = "conn " + (on ? "on" : "off");
+    connText.textContent = text || (on ? "متصل" : "غير متصل");
+  }
+
+  // ---------- live stream ----------
+  var es = null;
+  function connect() {
+    try { if (es) es.close(); } catch (e) {}
+    try {
+      es = new EventSource(RELAY + "/" + encodeURIComponent(CFG.topic) + "/sse?since=all");
+      es.onopen = function(){ setConn(true, "متصل"); };
+      es.onmessage = function(ev){
+        setConn(true, "متصل");
+        try { handleEvent(JSON.parse(ev.data)); } catch (e) {}
+      };
+      es.onerror = function(){ setConn(false, "يعيد المحاولة"); };
+    } catch (e) { setConn(false, "غير متصل"); }
+  }
+
+  function poll() {
+    var since = lastPoll ? "since=" + lastPoll : "since=all";
+    fetch(RELAY + "/" + encodeURIComponent(CFG.topic) + "/json?poll=1&" + since, { cache: "no-store" })
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        if (!txt) return;
+        var changed = false;
+        txt.split("\n").forEach(function(line){
+          line = line.trim();
+          if (!line) return;
+          var obj;
+          try { obj = JSON.parse(line); } catch (e) { return; }
+          if (obj.time && obj.time > lastPoll) lastPoll = obj.time;
+          if (obj.event !== "message") return;
+          if (obj.attachment) { if (ingestAudio(obj)) changed = true; return; }
+          if (!obj.message) return;
+          var payload;
+          try { payload = JSON.parse(obj.message); } catch (e) { return; }
+          if (ingestText(obj.id, obj.time ? obj.time * 1000 : Date.now(), payload)) changed = true;
+        });
+        if (changed) render();
+        if (connText.textContent !== "متصل") setConn(true, "متصل");
+      })
+      .catch(function(){});
+  }
+
+  // ---------- sending ----------
+  function showErr(msg) {
+    errEl.hidden = !msg;
+    errEl.textContent = msg || "";
+  }
+  function autoGrow() {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 130) + "px";
+  }
+
+  function sendText() {
+    if (!ME.canWrite) return;
+    var text = input.value.replace(/\s+$/, "");
+    if (!text) return;
+    sendBtn.disabled = true;
+    showErr("");
+    var payload = { r: roleId, n: ME.name, t: text, ts: Date.now() };
+    fetch(RELAY + "/" + encodeURIComponent(CFG.topic), {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: JSON.stringify(payload)
+    }).then(function(res){
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      input.value = "";
+      autoGrow();
+      setTimeout(poll, 400);
+    }).catch(function(){
+      showErr("لم تُرسل الرسالة. تحقق من الاتصال وحاول مرة أخرى.");
+    }).then(function(){
+      sendBtn.disabled = false;
+      input.focus();
+    });
+  }
+
+  function extFor(type) {
+    var t = (type || "").toLowerCase();
+    if (t.indexOf("mp4") >= 0) return "m4a";
+    if (t.indexOf("mpeg") >= 0) return "mp3";
+    if (t.indexOf("ogg") >= 0) return "ogg";
+    if (t.indexOf("wav") >= 0) return "wav";
+    return "webm";
+  }
+
+  function sendAudio(blob, ext) {
+    if (!ME.canWrite) return;
+    showErr("");
+    var name = roleId + "-" + Date.now() + "." + (ext || extFor(blob.type));
+    return fetch(RELAY + "/" + encodeURIComponent(CFG.topic), {
+      method: "POST",
+      headers: { "Filename": name, "Title": roleId },
+      body: blob
+    }).then(function(res){
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      setTimeout(poll, 600);
+    }).catch(function(){
+      showErr("لم يُرسل التسجيل. تحقق من الاتصال وحاول مرة أخرى.");
+    });
+  }
+
+  sendBtn.addEventListener("click", sendText);
+  input.addEventListener("input", autoGrow);
+  input.addEventListener("keydown", function(e){
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendText(); }
+  });
+
+  // microphone
+  var recorder = null, chunks = [];
+  micBtn.addEventListener("click", function(){
+    if (!ME.canWrite) return;
+    if (recorder) { try { recorder.stop(); } catch (e) {} return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
+      showErr("المتصفح ده مش بيدعم التسجيل. جرب ترفع ملف صوت بدل كده.");
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+      chunks = [];
+      var mr = new MediaRecorder(stream);
+      mr.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
+      mr.onstop = function(){
+        stream.getTracks().forEach(function(t){ t.stop(); });
+        recorder = null;
+        micBtn.classList.remove("rec");
+        micBtn.textContent = "🎙️";
+        var blob = new Blob(chunks, { type: mr.mimeType || "audio/webm" });
+        if (blob.size > 300) sendAudio(blob);
+      };
+      recorder = mr;
+      mr.start();
+      micBtn.classList.add("rec");
+      micBtn.textContent = "⏹";
+    }).catch(function(){
+      showErr("مفيش إذن للميكروفون. جرب ترفع ملف صوت بدل كده.");
+    });
+  });
+
+  // attach an audio file (desktop / fallback)
+  fileInput.addEventListener("change", function(){
+    var f = fileInput.files && fileInput.files[0];
+    if (!f) return;
+    var ext = (f.name.split(".").pop() || "m4a").toLowerCase();
+    sendAudio(f, ext).then(function(){ fileInput.value = ""; });
+  });
+
+  // ---------- export ----------
+  exportBtn.addEventListener("click", function(){
+    var lines = [];
+    lines.push("غرفة المناظرة — نسخة نصية");
+    lines.push("وقت التصدير: " + new Date().toLocaleString("ar-EG-u-nu-latn"));
+    lines.push("عدد الرسائل: " + list.length);
+    lines.push("");
+    var lastDay = "";
+    list.forEach(function(m){
+      var dk = dayKey(m.time);
+      if (dk !== lastDay) { lastDay = dk; lines.push("— " + fmtDay(m.time) + " —"); }
+      var name = (ROLES[m.r] || ROLES.x).name;
+      if (m.audio) {
+        lines.push("[" + fmtTime(m.time) + "] " + name + ": [رسالة صوتية" + (m.audio.dur ? " " + fmtDur(m.audio.dur) : "") + "] " + (m.audio.url || ""));
+      } else {
+        lines.push("[" + fmtTime(m.time) + "] " + name + ": " + m.t);
+      }
+    });
+    if (!list.length) lines.push("(لا توجد رسائل محفوظة)");
+    var blob = new Blob([lines.join("\r\n")], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    var d = new Date();
+    var stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + "-" +
+      String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0");
+    a.href = url;
+    a.download = "debate-" + stamp + ".txt";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 1000);
+  });
+
+  // ---------- boot ----------
+  loadStore();
+  idbAll().then(function(map){
+    Object.keys(map).forEach(function(id){
+      try { blobUrls[id] = URL.createObjectURL(map[id]); } catch (e) {}
+    });
+    render();
+  });
+  render();
+  connect();
+  poll();
+  setInterval(poll, 20000);
+  if (ME.canWrite) input.focus();
+})();
+</script>
+</body>
+</html>
